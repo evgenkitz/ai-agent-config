@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+settings.local.json
+.env
+.env.*
+*.pem
+*.key
+*.p12
