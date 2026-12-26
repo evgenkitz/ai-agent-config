@@ -74,7 +74,6 @@ A task that is a pipeline of stages — planning/approach choice, logic implemen
 - Stop only when everything doable without waiting is done, or when blocked — then list exactly what waits and on whom.
 - Choose among valid options yourself by the project's conventions; record the decision and rationale in the report.
 - Actions that other rules require explicit permission for (admin commands, destructive actions, service restarts) still require it.
-- Correcting a plan's false statements is not a decision and needs no permission; anything that chooses — a rule, default, scope, policy — is the owner's: propose the wording and wait for their word.
 
 ## Subagents and parallel work
 
@@ -105,11 +104,11 @@ A task that is a pipeline of stages — planning/approach choice, logic implemen
 - **Writing a rule:** lead with the rule in the imperative; the first sentence must be enough to act on.
 - **Rule file shape:** one fact per file; no provenance; no dates unless the date is the fact; no status; no mechanism that rots; state each fact once in its owner file and link elsewhere.
 - **Rule wording and budget:** trim prose, never operands (commands, paths, pins, limits stay verbatim); never weaken a requirement (`must` does not become `should`); budget about a kilobyte; keep an index line in the memory file.
+- **Docs:** state the guarantee and the file that owns it, never the mechanism — an internal change must not force a doc edit.
 - Self-check before saving: does every line change what I do? Delete the lines that do not. A stale rule is worse than no rule — flag it for deletion.
 - After every rule added or changed, review the rule corpus by a fresh subagent (consistency, usefulness, relevance including overlap with built-in harness instructions, wording); it reads only rule files and is exempt from the tree-freeze rule, so it runs in the background without blocking. Re-read the corpus periodically and propose deletions/moves; act after the owner's word.
 - Report every change to rule or memory files to the user; never edit them silently.
-- A new non-obvious solution path becomes a skill; after creating a skill, review all global rules and skills for staleness, contradictions and duplication.
-- **Capture reusable lessons:** persist automatically whatever work uncovers as reusable, so the same research is not repeated — a reusable idea becomes a rule (global or project) or a skill. Report the capture; the user can flag an exception and have it removed. When a rule or skill is created, end the answer with a short note so the lesson is visibly captured.
+- **Capture reusable lessons:** persist automatically whatever work uncovers as reusable — a reusable idea becomes a rule (global or project) or a skill. Report the capture; the user can flag an exception and have it removed. When a rule or skill is created, end the answer with a short note so the lesson is visibly captured. After creating a skill, review all global rules and skills for staleness, contradictions and duplication.
 
 ## Working folder
 
