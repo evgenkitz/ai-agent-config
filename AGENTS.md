@@ -37,7 +37,7 @@ Every fix lands with a test that fails without it — the case it fixes, plus th
 
 - Add a comment only for non-obvious logic, and only describe its purpose (why), never the mechanism.
 - Never restate what the code, names and types already show.
-- Never a comment above a struct field; if the name cannot carry it, one trailing line on the field's own line.
+- Never a comment above a field of a data structure; if the name cannot carry it, one trailing line on the field's own line.
 - Do not touch a comment unless the code it describes changed, a review asked for it, or it states mechanism — then shorten it, never rewrite it into different mechanism, and never polish prose that is still true.
 - Concise never means less meaning: a shortened comment that drops a fact or reads differently is a wrong comment.
 
@@ -56,6 +56,7 @@ Every fix lands with a test that fails without it — the case it fixes, plus th
 - Every finding ends fixed or rejected with a reason, and both lists are reported in full. "Nothing found" is not proof.
 - Review passes run in subagents on a clean context, find-only (report, do not edit). Run finders in parallel, then group findings yourself: drop duplicates and settled items, fix only defects introduced by new code.
 - Fix in parallel by file — one subagent per file or non-overlapping group. Verify every finding and every fix yourself; a subagent's claim is a claim, not a result.
+- When the remaining context is not enough to fix what was found, persist the findings and ask for a new session — never leave them only in the conversation, and never start fixes you cannot verify.
 - Foreign code is reviewed without edits: report findings, change nothing.
 - Freeze the tree before launching a background review (commits final, working tree clean). Pin both endpoints of any range; never `..HEAD`. Stopping the parent does not stop children — stop orphan subagents too.
 - If the state has to change mid-run, stop the review agent and re-run it on the frozen final state — never reason from a partial report taken over a moving tree.
@@ -65,7 +66,7 @@ Every fix lands with a test that fails without it — the case it fixes, plus th
 
 ## Stage gates
 
-A task that is a pipeline of stages — planning/approach choice, logic implementation, final result — gates each stage on its own review-fix loop. The final stage's loop finishes before the answer is given. A finding that changes an earlier stage re-opens that stage's gate. Review depth scales with risk: mechanical, docs, formatting and rename changes are reviewed by eye. The planning stage must define a cost model for any algorithm whose runtime or memory noticeably affects the result, state its time and memory complexity, and prove optimality or justify the choice against alternatives.
+A task that is a pipeline of stages — planning/approach choice, logic implementation, final result — gates each stage on its own review-fix loop. The final stage's loop finishes before the answer is given. A finding that changes an earlier stage re-opens that stage's gate. Review depth scales with risk: mechanical, docs, formatting and rename changes are reviewed by eye. The planning stage must define a cost model for any algorithm whose runtime or memory noticeably affects the result (measured or expected share of build time or peak memory, or called many times per module or file), state its time and memory complexity, and prove optimality or justify the choice against alternatives — record the cost model and argument in the plan or answer, and never claim optimality without it.
 
 ## Autonomy
 
@@ -81,7 +82,7 @@ A task that is a pipeline of stages — planning/approach choice, logic implemen
 - Parallelize independent branches (search across sources, parallel research, documentation, code review). Do not parallelize dependent steps, GPU measurements, or steps blocked on the user.
 - A subagent starts with a clean context; pass all relevant state in the prompt.
 - Before a non-trivial task (>3 steps), decompose it into independent parts and note in one line what runs in parallel and what is sequential, and why.
-- Do not delegate to a subagent what takes 2–3 calls in one message, unless the subagent is for speed. If launched for another reason (fresh context, required review), volume is not the criterion.
+- Do not delegate to a subagent what takes 2–3 calls in one message, unless the subagent is for speed. If launched for another reason (fresh context, required review), task size is not the criterion.
 - Delegation pays off when the material would bloat the main context and is not needed there verbatim: the saving (raw tokens × remaining turns) must outweigh the subagent's prompt, material reading and report.
 - **No external load during a performance measurement:** including light background commands. The measurement tooling is part of the measurement, not parallel load; measure its overhead separately and report it beside the result, never subtract it.
 - **Never share a mutable resource between concurrent commands:** a common lock or the same build directories/files is always forbidden; cores, memory, disk and network only when the resource is saturated or is the measurement subject. Independent builds of different subprojects and commands on different files run in parallel until the resource is saturated and it is not a measurement.
@@ -105,7 +106,7 @@ A task that is a pipeline of stages — planning/approach choice, logic implemen
 - **Rule file shape:** one fact per file; no provenance; no dates unless the date is the fact; no status; no mechanism that rots; state each fact once in its owner file and link elsewhere.
 - **Rule wording and budget:** trim prose, never operands (commands, paths, pins, limits stay verbatim); never weaken a requirement (`must` does not become `should`); budget about a kilobyte; keep an index line in the memory file.
 - Self-check before saving: does every line change what I do? Delete the lines that do not. A stale rule is worse than no rule — flag it for deletion.
-- After every rule added or changed, review the rule corpus by a fresh subagent (consistency, usefulness, overlap, wording). Re-read the corpus periodically and propose deletions/moves; act after the owner's word.
+- After every rule added or changed, review the rule corpus by a fresh subagent (consistency, usefulness, relevance including overlap with built-in harness instructions, wording); it reads only rule files and is exempt from the tree-freeze rule, so it runs in the background without blocking. Re-read the corpus periodically and propose deletions/moves; act after the owner's word.
 - Report every change to rule or memory files to the user; never edit them silently.
 - A new non-obvious solution path becomes a skill; after creating a skill, review all global rules and skills for staleness, contradictions and duplication.
 - **Capture reusable lessons:** persist automatically whatever work uncovers as reusable, so the same research is not repeated — a reusable idea becomes a rule (global or project) or a skill. Report the capture; the user can flag an exception and have it removed. When a rule or skill is created, end the answer with a short note so the lesson is visibly captured.

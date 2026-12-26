@@ -12,6 +12,7 @@ the tool's own untracked config.
 | `CLAUDE.md` | Claude Code global rules — exact copy of `~/.claude/CLAUDE.md` |
 | `AGENTS.md` | OpenCode global rules |
 | `claude/` | Claude Code-specific pieces: `statusline/`, `hooks/`, `examples/`, `settings.json` |
+| `opencode/` | OpenCode-specific pieces: `plugins/speed-status` (speed TUI plugin) |
 | `scripts/export_settings.py` | Exports `~/.claude/settings.json` to `claude/settings.json` with secrets and non-shared entries removed |
 | `scripts/check_no_secrets.py` | Scans staged blobs, all tracked files, or given files for secret-like content |
 | `scripts/git-hooks/pre-commit` | Secret scan on every commit; enable once per clone with `git config core.hooksPath scripts/git-hooks` |
