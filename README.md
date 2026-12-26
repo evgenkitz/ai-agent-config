@@ -11,7 +11,6 @@ the tool's own untracked config.
 |---|---|
 | `CLAUDE.md` | Claude Code global rules — exact copy of `~/.claude/CLAUDE.md` |
 | `AGENTS.md` | OpenCode global rules |
-| `skills/` | Portable skills (`git-commit-powershell`) |
 | `claude/` | Claude Code-specific pieces: `statusline/`, `hooks/`, `examples/`, `settings.json` |
 | `scripts/export_settings.py` | Exports `~/.claude/settings.json` to `claude/settings.json` with secrets and non-shared entries removed |
 | `scripts/check_no_secrets.py` | Scans staged blobs, all tracked files, or given files for secret-like content |
@@ -44,11 +43,7 @@ verbatim:
 From the repository root:
 
 ```sh
-mkdir -p ~/.claude/skills
 cp CLAUDE.md ~/.claude/CLAUDE.md
-cp -r skills/git-commit-powershell ~/.claude/skills/
-mkdir -p ~/.config/opencode/skills
-cp -r skills/git-commit-powershell ~/.config/opencode/skills/
 ```
 
 Wire `statusline` and hooks per the READMEs under `claude/`.

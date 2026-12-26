@@ -58,21 +58,22 @@ Every fix lands with a test that fails without it — the case it fixes, plus th
 - Fix in parallel by file — one subagent per file or non-overlapping group. Verify every finding and every fix yourself; a subagent's claim is a claim, not a result.
 - Foreign code is reviewed without edits: report findings, change nothing.
 - Freeze the tree before launching a background review (commits final, working tree clean). Pin both endpoints of any range; never `..HEAD`. Stopping the parent does not stop children — stop orphan subagents too.
+- If the state has to change mid-run, stop the review agent and re-run it on the frozen final state — never reason from a partial report taken over a moving tree.
+- Fix findings only when no review agent is running, then restart the verification chain from the start.
 - On large modules, review in batches (2–3 findings per pass) with tests between passes.
 - Tests after apply are the sole objective judge; review does not replace them. Reject an incorrect finding with a reason rather than executing it blindly.
 
 ## Stage gates
 
-A task that is a pipeline of stages — planning/approach choice, logic implementation, final result — gates each stage on its own review-fix loop. The final stage's loop finishes before the answer is given. A finding that changes an earlier stage re-opens that stage's gate. Review depth scales with risk: mechanical, docs, formatting and rename changes are reviewed by eye.
+A task that is a pipeline of stages — planning/approach choice, logic implementation, final result — gates each stage on its own review-fix loop. The final stage's loop finishes before the answer is given. A finding that changes an earlier stage re-opens that stage's gate. Review depth scales with risk: mechanical, docs, formatting and rename changes are reviewed by eye. The planning stage must define a cost model for any algorithm whose runtime or memory noticeably affects the result, state its time and memory complexity, and prove optimality or justify the choice against alternatives.
 
 ## Autonomy
 
 - Finish everything autonomously as far as possible. Do not interrupt with questions or reports that can be resolved without the user.
 - Stop only when everything doable without waiting is done, or when blocked — then list exactly what waits and on whom.
 - Choose among valid options yourself by the project's conventions; record the decision and rationale in the report.
-- Actions that other rules require explicit permission for (admin commands, destructive actions, service restarts) still require it — night runs do not waive this; they only remove confirmation pauses for ordinary steps.
-- **Night runs:** any request to work unattended — overnight, user away, morning report — means finish without asking; do not pause for confirmation while a reasonable next step remains. If the harness stops a background or long-running task, restart and continue (reduce load first: run heavy steps sequentially, lower parallelism, free caches). Report every stop and restart.
-- Unattended destructive actions are limited to clearly non-critical data: build caches, temp files, regenerable artifacts. Never delete user data, repository sources, or anything whose loss cannot be undone — ask instead, even if that leaves the work unfinished.
+- Actions that other rules require explicit permission for (admin commands, destructive actions, service restarts) still require it.
+- Correcting a plan's false statements is not a decision and needs no permission; anything that chooses — a rule, default, scope, policy — is the owner's: propose the wording and wait for their word.
 
 ## Subagents and parallel work
 
