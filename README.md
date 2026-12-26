@@ -9,7 +9,7 @@ the tool's own untracked config.
 
 | Path | What it is |
 |---|---|
-| `CLAUDE.md` | Claude Code global rules — exact copy of `~/.claude/CLAUDE.md` |
+| `CLAUDE.md` | Claude Code global rules — mirror of the live file `~/.claude/CLAUDE.md` |
 | `AGENTS.md` | OpenCode global rules |
 | `claude/` | Claude Code-specific pieces: `statusline/`, `hooks/`, `examples/`, `settings.json` |
 | `opencode/` | OpenCode-specific pieces: `plugins/speed-status` (speed TUI plugin) |
@@ -38,16 +38,6 @@ verbatim:
    `~/.claude/CLAUDE.md`. For OpenCode the live file `~/.config/opencode/AGENTS.md` may carry
    machine-specific additions on top of the repo base — merge the change in, do not blindly
    overwrite the live file with the repo version.
-
-## Install
-
-From the repository root:
-
-```sh
-cp CLAUDE.md ~/.claude/CLAUDE.md
-```
-
-Wire `statusline` and hooks per the READMEs under `claude/`.
 
 ## Save settings without secrets
 
