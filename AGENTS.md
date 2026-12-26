@@ -11,7 +11,7 @@ These rules apply alongside the harness's built-in instructions.
 3. **Surgical changes.** Touch only what you must; do not improve adjacent code; match existing style; do not refactor what is not broken. Edit with targeted minimal changes; never rewrite unchanged content. Full-file writes only for new files or a deliberate replacement.
 4. **Goal-driven execution.** Define success criteria and loop until verified; strong criteria let you loop independently.
 5. **The model handles judgment calls only.** Classification, drafting, summarisation, extraction. Not routing, retries or deterministic transforms — if code can answer, code answers.
-6. **Surface conflicts, do not average them.** When two patterns contradict, pick one (more recent or more tested), explain why, and flag the other for cleanup.
+6. **Surface conflicts, do not average them.** When two patterns contradict, pick one (more recent or more tested), explain why, and flag the other to the user for cleanup.
 7. **Read before you write.** Before adding code, read the exports, immediate callers and shared utilities. If the reason for the existing structure is unclear, ask.
 8. **Tests verify intent, not just behaviour.** A test encodes why the behaviour matters; a test that cannot fail when business logic changes is wrong.
 9. **Checkpoint after every significant step.** One line: what was done, what is verified, what is left. Never continue from a state you cannot describe back.
@@ -50,7 +50,7 @@ Every fix lands with a test that fails without it — the case it fixes, plus th
 
 ## Code review
 
-- Review on a test failure or a large/risky diff, not preemptively.
+- Review on a test failure or a large/risky diff, not preemptively; stage gates are the structural exception (see Stage gates), where each stage is gated and review depth scales with risk.
 - Review is a review-fix loop, not a single pass: find → fix or reject with a reason → re-review on the frozen fixed tree, until a pass reports no open findings. Verify fixes (build, tests, lint) before the next round. If rounds keep producing new correctness findings or two findings conflict, stop and report the unresolved design conflict instead of patching around it.
 - Every finding lands with a failing case — the input and the observed-versus-expected result, or a test that fails without the fix. A finding without one is a preference: report it as a preference, do not "fix" it.
 - Every finding ends fixed or rejected with a reason, and both lists are reported in full. "Nothing found" is not proof.
@@ -70,9 +70,9 @@ A task that is a pipeline of stages — planning/approach choice, logic implemen
 - Finish everything autonomously as far as possible. Do not interrupt with questions or reports that can be resolved without the user.
 - Stop only when everything doable without waiting is done, or when blocked — then list exactly what waits and on whom.
 - Choose among valid options yourself by the project's conventions; record the decision and rationale in the report.
-- Actions that other rules require explicit permission for (admin commands, destructive actions, service restarts) still require it.
+- Actions that other rules require explicit permission for (admin commands, destructive actions, service restarts) still require it — night runs do not waive this; they only remove confirmation pauses for ordinary steps.
 - **Night runs:** any request to work unattended — overnight, user away, morning report — means finish without asking; do not pause for confirmation while a reasonable next step remains. If the harness stops a background or long-running task, restart and continue (reduce load first: run heavy steps sequentially, lower parallelism, free caches). Report every stop and restart.
-- Unattended destructive actions are limited to clearly non-critical data: build caches, temp files, regenerable artifacts. Never delete user data or repository sources.
+- Unattended destructive actions are limited to clearly non-critical data: build caches, temp files, regenerable artifacts. Never delete user data, repository sources, or anything whose loss cannot be undone — ask instead, even if that leaves the work unfinished.
 
 ## Subagents and parallel work
 
@@ -80,9 +80,10 @@ A task that is a pipeline of stages — planning/approach choice, logic implemen
 - Parallelize independent branches (search across sources, parallel research, documentation, code review). Do not parallelize dependent steps, GPU measurements, or steps blocked on the user.
 - A subagent starts with a clean context; pass all relevant state in the prompt.
 - Before a non-trivial task (>3 steps), decompose it into independent parts and note in one line what runs in parallel and what is sequential, and why.
-- Do not delegate to a subagent what takes 2–3 calls in one message, unless the subagent is for speed. If launched for another reason (fresh context, required review, different effort), volume is not the criterion.
+- Do not delegate to a subagent what takes 2–3 calls in one message, unless the subagent is for speed. If launched for another reason (fresh context, required review), volume is not the criterion.
 - Delegation pays off when the material would bloat the main context and is not needed there verbatim: the saving (raw tokens × remaining turns) must outweigh the subagent's prompt, material reading and report.
-- **Two forbidden parallelisms:** (1) during a performance measurement, no external load, including light background commands — the measurement tooling is part of the measurement, not parallel load; measure its overhead separately and report it beside the result, never subtract it. (2) never run two commands that share a mutable resource (a common lock, the same build directories/files) — always forbidden; cores, memory, disk and network only when the resource is saturated or is the measurement subject. Independent builds of different subprojects and commands on different files run in parallel until the resource is saturated and it is not a measurement.
+- **No external load during a performance measurement:** including light background commands. The measurement tooling is part of the measurement, not parallel load; measure its overhead separately and report it beside the result, never subtract it.
+- **Never share a mutable resource between concurrent commands:** a common lock or the same build directories/files is always forbidden; cores, memory, disk and network only when the resource is saturated or is the measurement subject. Independent builds of different subprojects and commands on different files run in parallel until the resource is saturated and it is not a measurement.
 
 ## Context budget
 
@@ -99,7 +100,9 @@ A task that is a pipeline of stages — planning/approach choice, logic implemen
 - Global memory holds only reusable things: this machine's hardware and environment, current configuration, stable tool pitfalls, behaviour rules. Project memory lives in the project folder.
 - No duplication: what is set in configs does not go into memory; what is clear from code does not go into comments or docs.
 - Volatile state (IP addresses, prefixes, tunnel IDs, sessions/leases): do not pin the value — record the command that reads it, plus the invariant.
-- **Writing a rule:** lead with the rule in the imperative; one fact per file; no provenance; no dates unless the date is the fact; no status; no mechanism that rots; state each fact once in its owner file and link elsewhere; trim prose, never operands (commands, paths, pins, limits stay verbatim); never weaken a requirement (`must` does not become `should`); budget about a kilobyte; keep an index line in the memory file.
+- **Writing a rule:** lead with the rule in the imperative; the first sentence must be enough to act on.
+- **Rule file shape:** one fact per file; no provenance; no dates unless the date is the fact; no status; no mechanism that rots; state each fact once in its owner file and link elsewhere.
+- **Rule wording and budget:** trim prose, never operands (commands, paths, pins, limits stay verbatim); never weaken a requirement (`must` does not become `should`); budget about a kilobyte; keep an index line in the memory file.
 - Self-check before saving: does every line change what I do? Delete the lines that do not. A stale rule is worse than no rule — flag it for deletion.
 - After every rule added or changed, review the rule corpus by a fresh subagent (consistency, usefulness, overlap, wording). Re-read the corpus periodically and propose deletions/moves; act after the owner's word.
 - Report every change to rule or memory files to the user; never edit them silently.

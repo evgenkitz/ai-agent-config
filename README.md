@@ -10,7 +10,7 @@ the tool's own untracked config.
 | Path | What it is |
 |---|---|
 | `CLAUDE.md` | Claude Code global rules — exact copy of `~/.claude/CLAUDE.md` |
-| `AGENTS.md` | Reserved for OpenCode rules (currently empty) |
+| `AGENTS.md` | OpenCode global rules |
 | `skills/` | Portable skills (`git-commit-powershell`) |
 | `claude/` | Claude Code-specific pieces: `statusline/`, `hooks/`, `examples/`, `settings.json` |
 | `scripts/export_settings.py` | Exports `~/.claude/settings.json` to `claude/settings.json` with secrets and non-shared entries removed |
@@ -34,8 +34,10 @@ verbatim:
   `CLAUDE.md`. A useful addition belongs in the file for the harness it applies to.
 
 1. Edit `CLAUDE.md` (Claude Code) or `AGENTS.md` (OpenCode).
-2. Copy the edited file to its live location (`~/.claude/CLAUDE.md` for Claude Code,
-   `~/.config/opencode/AGENTS.md` for OpenCode), commit and push.
+2. Apply the change to the live file, then commit and push. For Claude Code the live file is
+   `~/.claude/CLAUDE.md`. For OpenCode the live file `~/.config/opencode/AGENTS.md` may carry
+   machine-specific additions on top of the repo base — merge the change in, do not blindly
+   overwrite the live file with the repo version.
 
 ## Install
 
