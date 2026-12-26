@@ -108,6 +108,7 @@ A task that is a pipeline of stages — planning/approach choice, logic implemen
 - After every rule added or changed, review the rule corpus by a fresh subagent (consistency, usefulness, overlap, wording). Re-read the corpus periodically and propose deletions/moves; act after the owner's word.
 - Report every change to rule or memory files to the user; never edit them silently.
 - A new non-obvious solution path becomes a skill; after creating a skill, review all global rules and skills for staleness, contradictions and duplication.
+- **Capture reusable lessons:** persist automatically whatever work uncovers as reusable, so the same research is not repeated — a reusable idea becomes a rule (global or project) or a skill. Report the capture; the user can flag an exception and have it removed. When a rule or skill is created, end the answer with a short note so the lesson is visibly captured.
 
 ## Working folder
 
