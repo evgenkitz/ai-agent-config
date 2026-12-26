@@ -6,10 +6,18 @@ OpenCode-specific pieces: `plugins/` (TUI plugins auto-discovered from
 
 ## plugins/speed-status
 
-Shows generation and prefill speed in the footer status bar: live estimate while a step
-streams, exact tokens/s after it ends (`session.step.ended` carries the token counts).
-Prefill speed is not available built-in; the plugin computes it from the step and
-first-token event timestamps.
+Shows generation and prefill speed in the footer status bar. Two parts:
+
+- Server part (`src/index.ts`) hooks `http.request`/`http.response`, tees the model stream
+  and prefers llama-server's native `timings` (`prompt_per_second`, `predicted_per_second`,
+  draft acceptance); it subtracts cached prompt tokens so prefill counts only processed
+  tokens. Falls back to measuring the stream when no native timings are present.
+- TUI part (`src/tui.tsx`) shows a live prefill timer while prefilling and a live estimate
+  while a step streams, then exact tokens/s on completion. It prefers the server's exact
+  timings (with draft acceptance) and falls back to values computed from the step and
+  first-token event timestamps.
+
+Prefill speed is not available built-in; the plugin computes it either way.
 
 Install, from the repository root:
 

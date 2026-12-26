@@ -1,5 +1,6 @@
 import { Plugin } from "@opencode/plugin/tui"
 import { createMemo, createSignal, Show } from "solid-js"
+import { Speed } from "./rpc.js"
 
 // Live estimates while streaming: tokens are not known yet, so approximate with ~4 chars per token.
 const CHARS_PER_TOKEN = 4
@@ -9,19 +10,38 @@ type StepState = {
   started: number // ms since epoch, from session.step.started
   firstToken?: number // ms since epoch, from session.step.first-token
   chars: number // streamed characters so far
-  gen?: number // exact generation tokens/s at step end
-  prefill?: number // exact prefill tokens/s at step end
+  gen?: number // generation tokens/s computed from step events
+  prefill?: number // prefill tokens/s computed from step events
   finished?: boolean
 }
 
+type Exact = {
+  available?: boolean
+  promptPerSecond?: number
+  predictedPerSecond?: number
+  draftAccepted?: number
+  draftTotal?: number
+  updatedAt?: number
+}
+
 export default Plugin.define({
-  id: "speed-status",
+  id: "speed-status.tui",
   setup(context) {
+    // Per-session live state driven by harness events.
     const [steps, mutateSteps] = context.storage.memory<Record<string, StepState>>("steps", { initial: {} })
     const [latest, setLatest] = createSignal<string | undefined>(undefined)
     // Ticks so elapsed-time and live estimates keep updating between events.
     const [now, setNow] = createSignal(Date.now())
     const timer = setInterval(() => setNow(Date.now()), 500)
+
+    // Exact timings from the server-side plugin (native llama-server timings when available).
+    const [exact, setExact] = createSignal<Exact | undefined>(undefined)
+    const speed = context.client.rpc(Speed)
+    const applyExact = (timing: Exact) => {
+      if (timing?.available) setExact(timing)
+    }
+    const unsubscribe = speed.events.on("timing", (event) => applyExact(event.data))
+    void speed.latest({}).then(applyExact).catch(() => {})
 
     const offStarted = context.data.on("session.step.started", (event) => {
       const { sessionID, assistantMessageID, started } = event.data
@@ -95,6 +115,18 @@ export default Plugin.define({
           const gen = seconds > 0 ? state.chars / CHARS_PER_TOKEN / seconds : 0
           return `⚡ gen ${gen.toFixed(1)} t/s`
         }
+        // Prefer the server's exact timings when they belong to this step.
+        const ex = exact()
+        const fresh = ex !== undefined && ex.updatedAt !== undefined && state.started !== undefined && ex.updatedAt >= state.started
+        if (fresh) {
+          const parts: string[] = []
+          if (ex.predictedPerSecond !== undefined) parts.push(`⚡ gen ${ex.predictedPerSecond.toFixed(1)} t/s`)
+          if (ex.promptPerSecond !== undefined) parts.push(`pf ${Math.round(ex.promptPerSecond)} t/s`)
+          if (ex.draftAccepted !== undefined && ex.draftTotal) {
+            parts.push(`acc ${Math.round((ex.draftAccepted / ex.draftTotal) * 100)}%`)
+          }
+          if (parts.length > 0) return parts.join(" · ")
+        }
         // A step that never produced a first token has no generation speed to show.
         if (state.gen === undefined) return undefined
         const parts = [`⚡ gen ${state.gen.toFixed(1)} t/s`]
@@ -132,6 +164,7 @@ export default Plugin.define({
       offToolInput()
       offEnded()
       offFailed()
+      unsubscribe()
       offHome()
       offPrompt()
     }
