@@ -21,12 +21,21 @@ the tool's own untracked config.
 
 ## Edit global rules
 
-`CLAUDE.md` and `AGENTS.md` are peer files, not generated copies. When you change a rule
-for your agent, read the other file and port only what applies; agent-specific and
-machine-specific parts stay in their own file — never blind-copy.
+`CLAUDE.md` (Claude Code) and `AGENTS.md` (OpenCode) are peer files, not generated copies.
+Synchronization between them — and between the repo and each machine — is semantic, not
+verbatim:
+
+- Port a rule between the two files by meaning. Copy it verbatim only when there is no
+  reason to change it; otherwise adapt the wording to the target harness.
+- When you change a rule for one agent, read the other file and port only what applies.
+- Machine- and project-specific parts stay in each machine's local rules and memory and
+  never enter this repository; the repo holds only what is worth sharing across machines.
+- Each harness's rules live in its own file: OpenCode in `AGENTS.md`, Claude Code in
+  `CLAUDE.md`. A useful addition belongs in the file for the harness it applies to.
 
 1. Edit `CLAUDE.md` (Claude Code) or `AGENTS.md` (OpenCode).
-2. Copy `CLAUDE.md` to `~/.claude/CLAUDE.md` (see Install), commit and push.
+2. Copy the edited file to its live location (`~/.claude/CLAUDE.md` for Claude Code,
+   `~/.config/opencode/AGENTS.md` for OpenCode), commit and push.
 
 ## Install
 
