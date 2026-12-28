@@ -17,6 +17,20 @@ const timingSchema = {
   additionalProperties: false,
 }
 
+// Live reasoning-token count during a streamed response. The server reports a
+// running generated-token counter per chunk; while the reasoning phase runs,
+// that counter is the reasoning token count. Emitted throttled by the server.
+const reasoningSchema = {
+  type: "object",
+  properties: {
+    sessionID: { type: "string" },
+    tokens: { type: "number" },
+    updatedAt: { type: "number" },
+  },
+  required: ["sessionID", "tokens"],
+  additionalProperties: false,
+}
+
 export const Speed = Rpc.define({
   id: "speed-status",
   methods: {
@@ -27,5 +41,6 @@ export const Speed = Rpc.define({
   },
   events: {
     timing: { schema: timingSchema },
+    reasoning: { schema: reasoningSchema },
   },
 })
