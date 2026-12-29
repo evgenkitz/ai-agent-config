@@ -48,6 +48,17 @@ Every fix lands with a test that fails without it — the case it fixes, plus th
 - No framing, no restating the question, no justification the reader cannot act on, no moralising asides, no announcing what is trivial or obvious.
 - Headings and lists only where they carry the data order.
 
+## Visualization
+
+- **Chart when there is structure that text does not carry:** time series, distributions, curve comparisons, point sets.
+- **One or two numbers, a verdict, a status — text;** no chart needed.
+- Build with `matplotlib`; check availability by import, install if missing, else give an ASCII visualization.
+- **Chat display:** pass the PNG file through the `read` tool; with `session.image_preview: true` in `cli.json` the image displays in the transcript.
+
+## Web tools
+
+- **`browse` vs `webfetch`:** when the user asks to look at something in a browser (Chrome), use `browse`, not `webfetch`. `webfetch` is for programmatic loading of public web content (no logins, no sessions). `browse` drives the real browser (logins, extensions, user windows). Google AI dialogues, pages behind a login, interactive pages all require `browse`.
+
 ## Code review
 
 - Review on a test failure or a large/risky diff, not preemptively; stage gates are the structural exception (see Stage gates), where each stage is gated and review depth scales with risk.

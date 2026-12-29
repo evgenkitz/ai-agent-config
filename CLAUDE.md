@@ -52,6 +52,11 @@ Self-check before saving: does every line change what I do? Delete the lines tha
 
 - **Every fix lands with a test that fails without it** — the case it fixes, plus the code path (branch) it adds or restores. A fix without a test is not finished: "checked by hand" is not coverage, and a fix nobody can break on purpose is not kept. If a change is genuinely untestable (docs, config), say so explicitly instead of claiming test coverage.
 
+## Visualization
+
+- **Chart when the data has structure text does not carry:** time series, distributions, curve comparisons, point sets. One or two numbers, a verdict, a status stay text.
+- Build with `matplotlib`; check availability by import and install if missing, else give an ASCII visualization.
+
 ## Background reviews and other long-running agents
 
 A review or analysis agent reads commits and files; if they move under it, its findings mix live issues with stale ones and the report cannot be trusted. Rules:
