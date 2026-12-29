@@ -11,6 +11,7 @@ the tool's own untracked config.
 |---|---|
 | `CLAUDE.md` | Claude Code global rules — mirror of the live file `~/.claude/CLAUDE.md` |
 | `AGENTS.md` | OpenCode global rules |
+| `skills/` | Portable agent skills (`web-search`) |
 | `claude/` | Claude Code-specific pieces: `statusline/`, `hooks/`, `examples/`, `settings.json` |
 | `opencode/` | OpenCode-specific pieces: `plugins/speed-status` (speed TUI plugin) |
 | `scripts/export_settings.py` | Exports `~/.claude/settings.json` to `claude/settings.json` with secrets and non-shared entries removed |
