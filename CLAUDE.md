@@ -54,7 +54,7 @@ Self-check before saving: does every line change what I do? Delete the lines tha
 
 ## Visualization
 
-- **Chart when the data has structure text does not carry:** time series, distributions, curve comparisons, point sets. One or two numbers, a verdict, a status stay text.
+- **Chart when there is structure that text does not carry:** time series, distributions, curve comparisons, point sets. One or two numbers, a verdict, a status stay text.
 - Build with `matplotlib`; check availability by import and install if missing, else give an ASCII visualization.
 
 ## Background reviews and other long-running agents
